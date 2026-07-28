@@ -1456,6 +1456,9 @@ class Catalog {
     // how many pages are before we just have to walk up the tree and keep
     // adding the count of siblings to the left of the node.
     const xref = this.xref;
+    // Prevent circular references in the /Pages tree.
+    const visited = new RefSet();
+    visited.put(pageRef);
 
     function pagesBeforeRef(kidRef) {
       let total = 0,
@@ -1480,6 +1483,12 @@ class Catalog {
             throw new FormatError("Node must be a dictionary.");
           }
           parentRef = node.getRaw("Parent");
+          if (parentRef instanceof Ref) {
+            if (visited.has(parentRef)) {
+              throw new FormatError("Pages tree contains circular reference.");
+            }
+            visited.put(parentRef);
+          }
           return node.getAsync("Parent");
         })
         .then(function (parent) {
