@@ -1386,19 +1386,26 @@ class Font {
             map[+charCode] = cidToGidMap[cid];
           }
         }
-        // When the /CIDToGIDMap is "incomplete", fallback to the included
-        // /ToUnicode-map regardless of its encoding (fixes issue11915.pdf).
+        // Fall back to the included identity /ToUnicode-map for an incomplete
+        // /CIDToGIDMap (issue11915.pdf).
+        //
+        // Removing an entry makes `_charToGlyph` fall back to its char code.
+        // For non-embedded fonts, `isInFont` does not prevent rendering.
+        // Iterate `map` since deleting entries it doesn't contain is a no-op.
         if (
           cidToGidMap.length !== this.toUnicode.length &&
           properties.hasIncludedToUnicodeMap &&
           this.toUnicode instanceof IdentityToUnicodeMap
         ) {
-          this.toUnicode.forEach(function (charCode, unicodeCharCode) {
+          for (const charCode in map) {
             const cid = map[charCode];
-            if (cidToGidMap[cid] === undefined) {
-              map[+charCode] = unicodeCharCode;
+            if (
+              cidToGidMap[cid] === undefined &&
+              this.toUnicode.has(+charCode)
+            ) {
+              delete map[charCode];
             }
-          });
+          }
         }
       }
 
