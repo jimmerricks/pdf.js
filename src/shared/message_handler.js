@@ -126,8 +126,8 @@ class MessageHandler {
         targetName = data.sourceName,
         comObj = this.comObj;
 
-      Promise.try(action, data.data).then(
-        function (result) {
+      Promise.try(action, data.data)
+        .then(result => {
           comObj.postMessage({
             sourceName,
             targetName,
@@ -135,8 +135,8 @@ class MessageHandler {
             callbackId: data.callbackId,
             data: result,
           });
-        },
-        function (reason) {
+        })
+        .catch(reason => {
           comObj.postMessage({
             sourceName,
             targetName,
@@ -144,8 +144,7 @@ class MessageHandler {
             callbackId: data.callbackId,
             reason: wrapReason(reason),
           });
-        }
-      );
+        });
       return;
     }
     if (data.streamId) {
