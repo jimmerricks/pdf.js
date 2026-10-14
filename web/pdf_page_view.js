@@ -532,6 +532,9 @@ class PDFPageView extends BasePDFPageView {
     }
   }
 
+  /**
+   * @returns {Promise<boolean>} Indicating if textLayer rendering was aborted.
+   */
   async #renderTextLayer() {
     if (!this.textLayer) {
       return;
@@ -551,7 +554,7 @@ class PDFPageView extends BasePDFPageView {
       });
     } catch (ex) {
       if (ex instanceof AbortException) {
-        return;
+        return true;
       }
       console.error("#renderTextLayer:", ex);
       error = ex;
@@ -559,6 +562,7 @@ class PDFPageView extends BasePDFPageView {
     this.#dispatchLayerRendered("textlayerrendered", error);
 
     this.#renderStructTreeLayer();
+    return false;
   }
 
   /**
@@ -599,9 +603,9 @@ class PDFPageView extends BasePDFPageView {
   async #injectLinkAnnotations(textLayerPromise) {
     let error = null;
     try {
-      await textLayerPromise;
+      const textLayerAborted = await textLayerPromise;
 
-      if (!this.annotationLayer) {
+      if (textLayerAborted || !this.annotationLayer) {
         return; // Rendering was cancelled while the textLayerPromise resolved.
       }
       await this.annotationLayer.injectLinkAnnotations(
