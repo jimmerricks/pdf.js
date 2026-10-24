@@ -271,6 +271,10 @@ class AnnotationLayerBuilder {
     }
   }
 
+  get linksInjected() {
+    return this.#linksInjected;
+  }
+
   #updatePresentationModeState(state) {
     if (!this.div) {
       return;

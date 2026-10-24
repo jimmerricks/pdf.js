@@ -605,8 +605,14 @@ class PDFPageView extends BasePDFPageView {
     try {
       const textLayerAborted = await textLayerPromise;
 
-      if (textLayerAborted || !this.annotationLayer) {
-        return; // Rendering was cancelled while the textLayerPromise resolved.
+      if (
+        textLayerAborted ||
+        !this.annotationLayer ||
+        this.annotationLayer.linksInjected
+      ) {
+        // Rendering was cancelled while the textLayerPromise resolved,
+        // or inferred links were previously injected in the annotationLayer.
+        return;
       }
       await this.annotationLayer.injectLinkAnnotations(
         Autolinker.processLinks(this)
