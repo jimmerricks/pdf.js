@@ -171,19 +171,6 @@ class BasePDFPageView extends RenderableView {
     return { canvas, prevCanvas };
   }
 
-  #renderContinueCallback = cont => {
-    this.#showCanvas?.(false);
-    if (this.renderingQueue && !this.renderingQueue.isHighestPriority(this)) {
-      this.renderingState = RenderingStates.PAUSED;
-      this.resume = () => {
-        this.renderingState = RenderingStates.RUNNING;
-        cont();
-      };
-      return;
-    }
-    cont();
-  };
-
   _resetCanvas() {
     const { canvas } = this;
     if (!canvas) {
@@ -204,7 +191,20 @@ class BasePDFPageView extends RenderableView {
 
   async _drawCanvas(options, onCancel, onFinish) {
     const renderTask = (this.renderTask = this.pdfPage.render(options));
-    renderTask.onContinue = this.#renderContinueCallback;
+    let hasCanvasPixels = false;
+    renderTask.onContinue = cont => {
+      hasCanvasPixels = true;
+      this.#showCanvas?.(false);
+      if (this.renderingQueue && !this.renderingQueue.isHighestPriority(this)) {
+        this.renderingState = RenderingStates.PAUSED;
+        this.resume = () => {
+          this.renderingState = RenderingStates.RUNNING;
+          cont();
+        };
+        return;
+      }
+      cont();
+    };
     renderTask.onError = error => {
       if (error instanceof RenderingCancelledException) {
         onCancel();
@@ -225,7 +225,12 @@ class BasePDFPageView extends RenderableView {
       }
       error = e;
 
-      this.#showCanvas?.(true);
+      if (hasCanvasPixels) {
+        this.#showCanvas?.(true);
+      } else {
+        // Don't cover the page background with an empty canvas.
+        onCancel();
+      }
     } finally {
       this.#renderError = error;
 
