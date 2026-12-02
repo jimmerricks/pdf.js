@@ -537,7 +537,7 @@ class PDFPageView extends BasePDFPageView {
    */
   async #renderTextLayer() {
     if (!this.textLayer) {
-      return;
+      return false;
     }
     let error = null;
     try {
