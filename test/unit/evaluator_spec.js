@@ -102,15 +102,13 @@ describe("evaluator", function () {
     });
 
     it("should handle one operation", async function () {
-      const stream = new StringStream("Q");
+      const stream = new StringStream("W");
       const result = await runOperatorListCheck(
         partialEvaluator,
         stream,
         new ResourcesMock()
       );
-      expect(!!result.fnArray && !!result.argsArray).toEqual(true);
-      expect(result.fnArray.length).toEqual(1);
-      expect(result.fnArray[0]).toEqual(OPS.restore);
+      expect(result.fnArray).toEqual([OPS.clip]);
     });
 
     it("should handle two glued operations", async function () {
@@ -128,20 +126,24 @@ describe("evaluator", function () {
       const resources = new ResourcesMock();
       resources.XObject = xObject;
 
-      const stream = new StringStream("/Res1 DoQ");
+      const stream = new StringStream("q/Res1 DoQ");
       const result = await runOperatorListCheck(
         partialEvaluator,
         stream,
         resources
       );
-      expect(result.fnArray.length).toEqual(3);
-      expect(result.fnArray[0]).toEqual(OPS.dependency);
-      expect(result.fnArray[1]).toEqual(OPS.paintImageXObject);
-      expect(result.fnArray[2]).toEqual(OPS.restore);
-      expect(result.argsArray.length).toEqual(3);
-      expect(result.argsArray[0]).toEqual(["img_p0_1"]);
-      expect(result.argsArray[1]).toEqual(["img_p0_1", 1, 1]);
-      expect(result.argsArray[2]).toEqual(null);
+      expect(result.fnArray).toEqual([
+        OPS.save,
+        OPS.dependency,
+        OPS.paintImageXObject,
+        OPS.restore,
+      ]);
+      expect(result.argsArray).toEqual([
+        null,
+        ["img_p0_1"],
+        ["img_p0_1", 1, 1],
+        null,
+      ]);
     });
 
     it("should handle three glued operations", async function () {

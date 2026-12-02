@@ -1720,8 +1720,10 @@ describe("annotation", function () {
         RenderingIntentFlag.PRINT,
         annotationStorage
       );
+      // 3.07, not upstream's 3.72: this tree doesn't vertically center
+      // single-line field text (mozilla/pdf.js e1651fc4e isn't picked).
       expect(appearance).toEqual(
-        "/Tx BMC q BT /Helv 5 Tf 1 0 0 1 0 0 Tm 2 3.72 Td (i) Tj ET Q EMC"
+        "/Tx BMC q BT /Helv 5 Tf 1 0 0 1 0 0 Tm 2 3.07 Td (i) Tj ET Q EMC"
       );
     });
 
