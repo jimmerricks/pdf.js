@@ -137,8 +137,13 @@ class BasePDFPageView extends RenderableView {
         }
 
         if (tempCanvas) {
+          // The shown copy is drawn like the canvas being rendered: without
+          // hardware acceleration when that is off (`enableHWA: false`).
+          const { willReadFrequently = false } =
+            tempCanvas.getContext("2d").getContextAttributes?.() ?? {};
           const ctx = canvas.getContext("2d", {
             alpha: false,
+            willReadFrequently,
           });
           ctx.drawImage(tempCanvas, 0, 0);
           if (isLastShow) {
