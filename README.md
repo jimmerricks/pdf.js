@@ -1,5 +1,14 @@
 # PDF.js [![CI](https://github.com/mozilla/pdf.js/actions/workflows/ci.yml/badge.svg?query=branch%3Amaster)](https://github.com/mozilla/pdf.js/actions/workflows/ci.yml?query=branch%3Amaster) [![codecov](https://codecov.io/gh/mozilla/pdf.js/branch/master/graph/badge.svg)](https://codecov.io/gh/mozilla/pdf.js)
 
+> **This is a modified version** of [zotero/pdf.js](https://github.com/zotero/pdf.js)
+> (itself Mozilla's pdf.js as Zotero uses it), made for
+> [jimmerricks/reader](https://github.com/jimmerricks/reader), the reader of
+> [Zoot Suit](https://github.com/jimmerricks/zoot-suit). Branch `development` (from Zotero's
+> `5f95f712`) adds fixes picked from Mozilla's pdf.js (broken PDFs, teardown, CPU use,
+> pinch and pan) and a few of its own; it is never rebased on Mozilla's, which needs
+> Chrome 125. The commit history lists each change and its date. Licence: Apache-2.0, as
+> upstream.
+
 [PDF.js](https://mozilla.github.io/pdf.js/) is a Portable Document Format (PDF) viewer that is built with HTML5.
 
 PDF.js is community-driven and supported by Mozilla. Our goal is to
